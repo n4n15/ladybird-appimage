@@ -1,6 +1,10 @@
 name: Update Ladybird AppImage mirror
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - PKGBUILD
   workflow_dispatch:
   schedule:
     - cron: "23 */6 * * *"
