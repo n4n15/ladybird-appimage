@@ -130,9 +130,15 @@ def download(asset):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--download", action="store_true")
+    parser.add_argument("--expected-version")
+    parser.add_argument("--expected-sha256")
     args = parser.parse_args()
     manifest = get_manifest()
     version, asset = select_asset(manifest)
+    if args.expected_version and version != args.expected_version:
+        fail("upstream latest version changed between workflow steps; retry the workflow")
+    if args.expected_sha256 and asset["sha256"] != args.expected_sha256:
+        fail("upstream SHA-256 changed between workflow steps; retry the workflow")
     update_pkgbuild(version, asset["sha256"])
 
     DIST.mkdir(parents=True, exist_ok=True)
