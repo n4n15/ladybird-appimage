@@ -72,6 +72,6 @@ jobs:
             --title "Ladybird $VERSION — official AppImage mirror" \
             --notes "Unmodified official Ladybird x86_64 AppImage mirrored from https://download.ladybird.org/releases.json.
 
-The file was downloaded from the official Ladybird host and its size and SHA-256 were checked against the upstream manifest before publication.
+          The file was downloaded from the official Ladybird host and its size and SHA-256 were checked against the upstream manifest before publication.
 
-This is an AppImage mirror, not a Pacman binary repository."
+          This is an AppImage mirror, not a Pacman binary repository."
