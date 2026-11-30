@@ -1,0 +1,70 @@
+name: Update Ladybird AppImage mirror
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ladybird-appimage-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Read official manifest and update PKGBUILD
+        id: upstream
+        run: python scripts/mirror.py
+
+      - name: Commit PKGBUILD update
+        run: |
+          if ! git diff --quiet -- PKGBUILD; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add PKGBUILD
+            git commit -m "Update Ladybird to ${{ steps.upstream.outputs.version }}"
+            git push
+          fi
+
+      - name: Check whether this release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.upstream.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify official AppImage
+        if: steps.existing.outputs.exists != 'true'
+        run: python scripts/mirror.py --download
+
+      - name: Publish GitHub Release
+        if: steps.existing.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.upstream.outputs.version }}
+          VERSION: ${{ steps.upstream.outputs.version }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "Ladybird $VERSION — official AppImage mirror" \
+            --notes "Unmodified official Ladybird x86_64 AppImage mirrored from https://download.ladybird.org/releases.json.
+
+The file was downloaded from the official Ladybird host and its size and SHA-256 were checked against the upstream manifest before publication.
+
+This is an AppImage mirror, not a Pacman binary repository."
