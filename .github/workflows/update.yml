@@ -56,7 +56,10 @@ jobs:
 
       - name: Download and verify official AppImage
         if: steps.existing.outputs.exists != 'true'
-        run: python scripts/mirror.py --download
+        run: >-
+          python scripts/mirror.py --download
+          --expected-version "${{ steps.upstream.outputs.version }}"
+          --expected-sha256 "${{ steps.upstream.outputs.sha256 }}"
 
       - name: Publish GitHub Release
         if: steps.existing.outputs.exists != 'true'
