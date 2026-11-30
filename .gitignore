@@ -1,0 +1,5 @@
+dist/
+build/
+*.AppImage
+__pycache__/
+*.py[cod]
