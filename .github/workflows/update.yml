@@ -1,6 +1,6 @@
 name: Update Ladybird AppImage mirror
 
-on:
+"on":
   push:
     branches: [main]
     paths-ignore:
