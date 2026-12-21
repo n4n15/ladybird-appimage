@@ -1,6 +1,6 @@
 # Maintainer: n4n15
 pkgname=ladybird-appimage
-pkgver=2026.51.1
+pkgver=2026.51.2
 pkgrel=1
 pkgdesc="Ladybird web browser (official upstream AppImage)"
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('fuse2')
 options=('!strip')
 _filename="ladybird-${pkgver}-Linux-x86_64.AppImage"
 source=("${_filename}::https://github.com/n4n15/ladybird-appimage/releases/download/v${pkgver}/${_filename}")
-sha256sums=('d5d9576fb16f6baa2a9f83159c3f88e7573c393bfc746e98779e2210fc7bd2d7')
+sha256sums=('4e0bff73fc36dd42d5a626a5d56d4910b2d2e05ece7bff8da9eba9bf998d5a3d')
 
 package() {
   install -Dm755 "${srcdir}/${_filename}" "${pkgdir}/opt/ladybird/ladybird.AppImage"
